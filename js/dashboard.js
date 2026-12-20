@@ -198,7 +198,7 @@ async function resetAllData() {
 
 function emailExportData() {
     if (!requireManager()) return;
-    const rows = [['Date', 'Type', 'PB Number', 'Customer', 'Amount (GHS)', 'Staff', 'Recorded At']];
+    const rows = [['Date', 'Type', 'PB Number', 'Customer', 'Amount (GHS)', 'Staff', 'Representative Name', 'Representative Phone', 'Recorded At']];
     data.transactions.forEach(transaction => rows.push([
         transaction.date,
         transaction.type === 'cashIn' ? 'Cash In' : 'Cash Out',
@@ -206,6 +206,8 @@ function emailExportData() {
         getCustomerName(transaction.customerId),
         Number(transaction.amount).toFixed(2),
         transaction.type === 'cashIn' ? transaction.receivedBy : transaction.issuedBy,
+        transaction.proxyName || '',
+        transaction.proxyPhone || '',
         formatRecordedAt(transaction)
     ]));
     const csv = rowsToCsv(rows);

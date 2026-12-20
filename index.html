@@ -643,6 +643,16 @@
                             <select id="cashinReceivedBy" class="form-control" required disabled><option value="">Current user</option></select>
                         </div>
                     </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Person acting on owner's behalf</label>
+                            <input type="text" id="cashinProxyName" class="form-control" maxlength="100" placeholder="Full name (optional)" />
+                        </div>
+                        <div class="form-group">
+                            <label>Representative phone</label>
+                            <input type="tel" id="cashinProxyPhone" class="form-control" maxlength="30" placeholder="Phone number (optional)" />
+                        </div>
+                    </div>
                     <div class="modal-footer" style="padding:16px 0 0 0;border-top:none;">
                         <button type="button" class="btn btn-outline" onclick="closeModal('cashinModal')">Cancel</button>
                         <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Record</button>
@@ -686,6 +696,16 @@
                         <div class="form-group">
                             <label>Issued By</label>
                             <select id="cashoutIssuedBy" class="form-control" required disabled><option value="">Current user</option></select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Person acting on owner's behalf</label>
+                            <input type="text" id="cashoutProxyName" class="form-control" maxlength="100" placeholder="Full name (optional)" />
+                        </div>
+                        <div class="form-group">
+                            <label>Representative phone</label>
+                            <input type="tel" id="cashoutProxyPhone" class="form-control" maxlength="30" placeholder="Phone number (optional)" />
                         </div>
                     </div>
                     <div class="modal-footer" style="padding:16px 0 0 0;border-top:none;">
@@ -734,6 +754,16 @@
                         <select id="backdateCustomer" class="form-control customer-select" required disabled>
                             <option value="">— Select Customer —</option>
                         </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Person acting on owner's behalf</label>
+                            <input type="text" id="backdateProxyName" class="form-control" maxlength="100" placeholder="Full name (optional)" />
+                        </div>
+                        <div class="form-group">
+                            <label>Representative phone</label>
+                            <input type="tel" id="backdateProxyPhone" class="form-control" maxlength="30" placeholder="Phone number (optional)" />
+                        </div>
                     </div>
                     <div class="form-group">
                         <label>Reason for backdating <span class="required">*</span></label>

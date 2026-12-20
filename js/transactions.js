@@ -25,6 +25,8 @@ function openCashInModal(transactionId) {
             document.getElementById('cashinCustomer').value = t.customerId || '';
             document.getElementById('cashinAmount').value = t.amount || '';
             document.getElementById('cashinReceivedBy').value = t.receivedBy || '';
+            document.getElementById('cashinProxyName').value = t.proxyName || '';
+            document.getElementById('cashinProxyPhone').value = t.proxyPhone || '';
         }
     }
     dateInput.min = dateInput.value;
@@ -44,6 +46,8 @@ async function saveCashIn(e) {
     const customerId = Number(document.getElementById('cashinCustomer').value);
     const amount = parseFloat(document.getElementById('cashinAmount').value);
     const receivedBy = getCurrentUser().name;
+    const proxyName = document.getElementById('cashinProxyName').value.trim();
+    const proxyPhone = document.getElementById('cashinProxyPhone').value.trim();
     const customer = data.customers.find(item => Number(item.pbNumber || item.id) === Number(pbNumber));
 
     const expectedDate = id
@@ -76,7 +80,7 @@ async function saveCashIn(e) {
         if (id) {
             const existing = data.transactions.find(t => t.id === Number(id));
             if (existing) {
-                const values = { ...existing, date, pbNumber: Number(pbNumber), customerId, amount, receivedBy };
+                const values = { ...existing, date, pbNumber: Number(pbNumber), customerId, amount, receivedBy, proxyName, proxyPhone };
                 let updated;
                 if (cloudReady()) {
                     try {
@@ -101,6 +105,8 @@ async function saveCashIn(e) {
                 amount,
                 receivedBy: receivedBy || '—',
                 issuedBy: '',
+                proxyName,
+                proxyPhone,
                 createdAt: new Date().toISOString()
             };
             if (cloudReady()) {
@@ -155,7 +161,7 @@ function renderCashIn() {
                 <td><button class="link-button" onclick="showCustomerHistory(${t.customerId})" title="View customer transaction history">#${t.pbNumber}</button></td>
                 <td>${escapeHtml(getCustomerName(t.customerId))}</td>
                 <td class="text-success fw-600">GH₵ ${Number(t.amount).toFixed(2)}</td>
-                <td>${escapeHtml(t.receivedBy || '—')}</td>
+                <td>${escapeHtml(t.receivedBy || '—')}${t.proxyName ? `<br><small class="text-muted">By: ${escapeHtml(t.proxyName)}${t.proxyPhone ? ` (${escapeHtml(t.proxyPhone)})` : ''}</small>` : ''}</td>
                 <td style="text-align:center;">
                     ${isManager() ? `<button class="btn btn-outline btn-xs" onclick="openCashInModal(${t.id})"><i class="fas fa-edit"></i></button>
                     <button class="btn btn-danger btn-xs" onclick="deleteTransaction(${t.id},'cashIn')"><i class="fas fa-trash"></i></button>` : '—'}
@@ -199,6 +205,8 @@ function openCashOutModal(transactionId) {
             document.getElementById('cashoutCustomer').value = t.customerId || '';
             document.getElementById('cashoutAmount').value = t.amount || '';
             document.getElementById('cashoutIssuedBy').value = t.issuedBy || '';
+            document.getElementById('cashoutProxyName').value = t.proxyName || '';
+            document.getElementById('cashoutProxyPhone').value = t.proxyPhone || '';
         }
     }
     dateInput.min = dateInput.value;
@@ -218,6 +226,8 @@ async function saveCashOut(e) {
     const customerId = Number(document.getElementById('cashoutCustomer').value);
     const amount = parseFloat(document.getElementById('cashoutAmount').value);
     const issuedBy = getCurrentUser().name;
+    const proxyName = document.getElementById('cashoutProxyName').value.trim();
+    const proxyPhone = document.getElementById('cashoutProxyPhone').value.trim();
     const customer = data.customers.find(item => Number(item.pbNumber || item.id) === Number(pbNumber));
 
     const expectedDate = id
@@ -249,7 +259,7 @@ async function saveCashOut(e) {
         if (id) {
             const existing = data.transactions.find(t => t.id === Number(id));
             if (existing) {
-                const values = { ...existing, date, pbNumber: Number(pbNumber), customerId, amount, issuedBy };
+                const values = { ...existing, date, pbNumber: Number(pbNumber), customerId, amount, issuedBy, proxyName, proxyPhone };
                 let updated;
                 if (cloudReady()) {
                     try {
@@ -274,6 +284,8 @@ async function saveCashOut(e) {
                 amount,
                 receivedBy: '',
                 issuedBy: issuedBy || '—',
+                proxyName,
+                proxyPhone,
                 createdAt: new Date().toISOString()
             };
             if (cloudReady()) {
@@ -328,7 +340,7 @@ function renderCashOut() {
                 <td><button class="link-button" onclick="showCustomerHistory(${t.customerId})" title="View customer transaction history">#${t.pbNumber}</button></td>
                 <td>${escapeHtml(getCustomerName(t.customerId))}</td>
                 <td class="text-danger fw-600">GH₵ ${Number(t.amount).toFixed(2)}</td>
-                <td>${escapeHtml(t.issuedBy || '—')}</td>
+                <td>${escapeHtml(t.issuedBy || '—')}${t.proxyName ? `<br><small class="text-muted">For: ${escapeHtml(t.proxyName)}${t.proxyPhone ? ` (${escapeHtml(t.proxyPhone)})` : ''}</small>` : ''}</td>
                 <td style="text-align:center;">
                     ${isManager() ? `<button class="btn btn-outline btn-xs" onclick="openCashOutModal(${t.id})"><i class="fas fa-edit"></i></button>
                     <button class="btn btn-danger btn-xs" onclick="deleteTransaction(${t.id},'cashOut')"><i class="fas fa-trash"></i></button>` : '—'}
@@ -387,6 +399,8 @@ async function saveBackdate(e) {
     const customerId = Number(document.getElementById('backdateCustomer').value);
     const amount = parseFloat(document.getElementById('backdateAmount').value);
     const reason = document.getElementById('backdateReason').value.trim();
+    const proxyName = document.getElementById('backdateProxyName').value.trim();
+    const proxyPhone = document.getElementById('backdateProxyPhone').value.trim();
     const staffName = getCurrentUser().name;
     const customer = data.customers.find(item => Number(item.pbNumber || item.id) === Number(pbNumber));
 
@@ -424,6 +438,8 @@ async function saveBackdate(e) {
             amount,
             receivedBy: type === 'cashIn' ? staffName : '',
             issuedBy: type === 'cashOut' ? staffName : '',
+            proxyName,
+            proxyPhone,
             createdAt: new Date().toISOString(),
             backdateReason: reason
         };

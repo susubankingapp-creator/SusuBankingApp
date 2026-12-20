@@ -8,7 +8,7 @@ const STORAGE_KEY = 'susu_pinhin_data';
 function getDefaultData() {
     return {
         customers: [],
-        transactions: [], // { id, customerId, date, type: 'cashIn'|'cashOut', amount, pbNumber, receivedBy, issuedBy }
+        transactions: [], // { id, customerId, date, type: 'cashIn'|'cashOut', amount, pbNumber, receivedBy, issuedBy, proxyName, proxyPhone }
         settings: { minimumBalance: 0 }
     };
 }
@@ -64,7 +64,7 @@ async function hydrateCloudData() {
     if (!cloudReady() || !isAuthenticated()) return;
     const [customers, transactions] = await Promise.all([
         fetchAllCloudRows('customers', 'id, name, pb_number, next_of_kin, next_of_kin_phone, phone, created_at', 'id'),
-        fetchAllCloudRows('transactions', 'id, date, type, pb_number, customer_id, amount, staff_id, received_by, issued_by, created_at', 'id')
+        fetchAllCloudRows('transactions', 'id, date, type, pb_number, customer_id, amount, staff_id, received_by, issued_by, proxy_name, proxy_phone, created_at', 'id')
     ]);
     data = {
         customers: customers.map(customer => ({ id: customer.id, name: customer.name, pbNumber: customer.pb_number, nextOfKin: customer.next_of_kin, nextOfKinPhone: customer.next_of_kin_phone, phone: customer.phone, createdAt: customer.created_at })).sort((first, second) => first.name.localeCompare(second.name)),
@@ -98,7 +98,8 @@ async function cloudAddTransaction(transaction) {
     const { data: created, error } = await supabaseClient.rpc('record_transaction', {
         p_date: transaction.date, p_type: transaction.type, p_pb_number: transaction.pbNumber,
         p_customer_id: transaction.customerId, p_amount: transaction.amount,
-        p_received_by: transaction.receivedBy || null, p_issued_by: transaction.issuedBy || null
+        p_received_by: transaction.receivedBy || null, p_issued_by: transaction.issuedBy || null,
+        p_proxy_name: transaction.proxyName || null, p_proxy_phone: transaction.proxyPhone || null
     });
     if (error) throw error;
     return mapCloudTransaction(created);
@@ -108,21 +109,23 @@ async function cloudAddBackdatedTransaction(transaction) {
     const { data: created, error } = await supabaseClient.rpc('record_backdated_transaction', {
         p_date: transaction.date, p_type: transaction.type, p_pb_number: transaction.pbNumber,
         p_customer_id: transaction.customerId, p_amount: transaction.amount,
-        p_reason: transaction.backdateReason || null
+        p_reason: transaction.backdateReason || null,
+        p_proxy_name: transaction.proxyName || null, p_proxy_phone: transaction.proxyPhone || null
     });
     if (error) throw error;
     return mapCloudTransaction(created);
 }
 
 function mapCloudTransaction(transaction) {
-    return { id: transaction.id, date: transaction.date, type: transaction.type, pbNumber: transaction.pb_number, customerId: transaction.customer_id, amount: Number(transaction.amount), staffId: transaction.staff_id, receivedBy: transaction.received_by || '', issuedBy: transaction.issued_by || '', createdAt: transaction.created_at };
+    return { id: transaction.id, date: transaction.date, type: transaction.type, pbNumber: transaction.pb_number, customerId: transaction.customer_id, amount: Number(transaction.amount), staffId: transaction.staff_id, receivedBy: transaction.received_by || '', issuedBy: transaction.issued_by || '', proxyName: transaction.proxy_name || '', proxyPhone: transaction.proxy_phone || '', createdAt: transaction.created_at };
 }
 
 async function cloudUpdateTransaction(id, transaction) {
     const { data: updated, error } = await supabaseClient.rpc('update_transaction', {
         p_id: id, p_date: transaction.date, p_pb_number: transaction.pbNumber,
         p_customer_id: transaction.customerId, p_amount: transaction.amount,
-        p_received_by: transaction.receivedBy || null, p_issued_by: transaction.issuedBy || null
+        p_received_by: transaction.receivedBy || null, p_issued_by: transaction.issuedBy || null,
+        p_proxy_name: transaction.proxyName || null, p_proxy_phone: transaction.proxyPhone || null
     });
     if (error) throw error;
     return mapCloudTransaction(updated);
